@@ -30,6 +30,34 @@ mvn spring-boot:run
 ## API Docs
 Open http://localhost:8080/swagger-ui.html
 
+## API Versioning
+
+All endpoints are served under the `/api/v1` prefix. This is the current and only
+major version of the API.
+
+### Conventions
+
+- **Major version in the URL path** (`/api/v1/...`). Breaking changes (removed
+  fields, changed semantics, new required parameters) require a new major version.
+- **Non-breaking additions** (new optional fields, new endpoints, new query
+  parameters) are released within the same major version.
+- Each version's changes are tracked in `CHANGELOG.md` at the repo root.
+
+### Introducing a v2
+
+1. **Create new controller classes** mapped to `/api/v2/...` (e.g. in a
+   `com.climateguard.api.v2` package or alongside existing controllers).
+2. **Reuse existing services and repositories** — the domain layer is
+   version-agnostic; only the controller/DTO layer changes.
+3. **Define new DTOs** if the request/response shape changes. Add MapStruct
+   mappers per version as needed.
+4. **Update `OpenApiConfig`** to tag or group v2 endpoints so they appear
+   separately in Swagger UI.
+5. **Document the migration path** in `CHANGELOG.md` and update this README.
+6. **Keep v1 alive** for at least one deprecation cycle (announce via
+   `Deprecation` and `Sunset` HTTP headers on v1 responses).
+7. **Add integration tests** for the new version alongside existing v1 tests.
+
 ## Default Credentials
 - **Admin**: `admin` / `admin123`
 
